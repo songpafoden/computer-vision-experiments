@@ -13,6 +13,21 @@ TensorFlow(Keras 데이터 로더), NumPy, scikit-learn, scikit-image, Matplotli
 
 [OpenCV 실습 코드](feature-matching/)에서 SSD, Harris, Shi–Tomasi로 코너를 검출하고 SIFT·ORB 매칭과 호모그래피를 실험했습니다. OpenCV와 NumPy가 필요합니다.
 
+`feature-matching` 디렉터리에서 실행합니다. 이미지를 지정하지 않으면 저장소에 포함된 `box.png`, `box_in_scene.png`를 사용합니다.
+
+```bash
+python partA1_ssd.py                                   # 이미지 1장: partA1, partA2, partB1, partB2
+python partC_1.py                                      # 이미지 2장: partC_1, partC_2, partC_3, partD_homography
+python partD_homography.py <물체 이미지> <장면 이미지>    # 직접 준비한 이미지 사용
+```
+
+결과는 `output/`에 저장됩니다. 저장소에 있는 `PartC1_match_*.png`는 직접 촬영한 사진으로 만든 결과이며, 원본 사진은 포함되어 있지 않습니다. `partC_1.py`를 실행하면 이 파일을 덮어씁니다.
+
 ## CNN 구현
 
-[CNN 실습 코드](cnn-from-scratch/)에서 NumPy로 합성곱, 풀링, 역전파를 구현하고, 별도 PyTorch 스크립트로 MNIST와 CIFAR-10 분류를 실험했습니다. NumPy 구현은 작은 MNIST 샘플로 동작을 확인했습니다.
+[CNN 실습 코드](cnn-from-scratch/)에서 NumPy로 합성곱, 풀링, 역전파를 구현하고, 별도 PyTorch 스크립트로 MNIST와 CIFAR-10 분류를 실험했습니다. 
+
+- `python numpy_cnn_mnist.py`: NumPy 구현을 설정 9가지로 학습합니다. 저장소의 코드는 실제 MNIST 대신 같은 크기(1×28×28)의 무작위 데이터를 사용하므로, 출력되는 정확도는 분류 성능을 뜻하지 않습니다.
+- `python train_pytorch_cnn.py --dataset mnist` 또는 `--dataset cifar10`: 첫 실행 시 데이터를 내려받습니다. 기본값은 테스트 데이터 중 앞 600장만 평가하며, `--test_subset 0`을 주면 전체를 평가합니다.
+
+NumPy, Matplotlib, PyTorch, torchvision이 필요합니다.

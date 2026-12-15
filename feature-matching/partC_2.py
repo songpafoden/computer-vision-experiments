@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import sys
 
 # Output directory setup
 OUTPUT_DIR = 'output'
@@ -8,9 +9,8 @@ if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
     print(f"Created output directory: {OUTPUT_DIR}")
 
-# File Paths Setup: Using 'box.png' and 'box_in_scene.png' for Part C-2
-IMAGE_PATH_1 = 'image\myimage.jpeg' 
-IMAGE_PATH_2 = 'image\myimage2.jpeg'
+# Input images: two command-line arguments, or the bundled sample pair by default
+IMAGE_PATH_1, IMAGE_PATH_2 = sys.argv[1:3] if len(sys.argv) > 2 else ('image/box.png', 'image/box_in_scene.png')
 
 # Helper function to join paths for saving output files
 def get_output_path(filename):

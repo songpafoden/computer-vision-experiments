@@ -316,7 +316,7 @@ def run_experiment(exp, X_train, Y_train, X_test, Y_test, epochs=8, batch_size=6
             X_b, Y_b = X_shuf[i:i+batch_size], Y_shuf[i:i+batch_size]
             loss, acc = model.train_step(X_b, Y_b, optimizer)
             total_loss += loss * X_b.shape[0]
-            total_correct += int(acc * X_b.shape[0])
+            total_correct += int(round(acc * X_b.shape[0]))
 
         train_loss = total_loss / N
         train_acc = total_correct / N
@@ -356,7 +356,7 @@ def load_data(n_samples=600, n_test_samples=600, seed=42):
 def plot_results(results):
     # Plot loss and accuracy curves
     fig, axes = plt.subplots(1, 2, figsize=(16, 6))
-    epochs = range(1, EPOCHS+1)
+    epochs = range(1, len(results[0][1]['test_loss']) + 1)
     
     axes[0].set_title("Test Loss")
     axes[0].set_xlabel("Epoch")

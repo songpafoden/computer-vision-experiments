@@ -1,9 +1,9 @@
-import argparse, os, time
+import argparse, time
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 from torchvision import datasets, transforms
 import matplotlib.pyplot as plt
 
@@ -22,28 +22,26 @@ class SmallCNN(nn.Module):
             nn.ReLU(inplace=True),
             nn.MaxPool2d(2),
         )
-        self.in_channels = in_channels
-        self.classifier = None # built lazily
+        # Two 2x2 pools shrink the input by 4: MNIST 28 -> 7, CIFAR-10 32 -> 8.
+        # The classifier must exist before .to(device) and before the optimizer is
+        # created; otherwise its weights stay on the CPU and are never updated.
+        feat_size = 7 if in_channels==1 else 8
+        n_feat = (32 if in_channels==1 else 64) * feat_size * feat_size
+        hidden = 128 if in_channels==1 else 256
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(n_feat, hidden),
+            nn.ReLU(inplace=True),
+            nn.Linear(hidden, num_classes),
+        )
 
     def forward(self, x):
-        x = self.features(x)
-        if self.classifier is None:
-            # Infer flattened size
-            n_feat = x.shape[1] * x.shape[2] * x.shape[3]
-            hidden = 128 if self.in_channels==1 else 256
-            # Classifier is defined when first forward pass is run (Lazy Initialization)
-            self.classifier = nn.Sequential(
-                nn.Flatten(),
-                nn.Linear(n_feat, hidden),
-                nn.ReLU(inplace=True),
-                nn.Linear(hidden, 10),
-            )
-        return self.classifier(x)
+        return self.classifier(self.features(x))
 
 # --------------------------
 # Data
 # --------------------------
-def get_dataloaders(dataset, batch_size, data_root="./data"):
+def get_dataloaders(dataset, batch_size, test_subset=0, data_root="./data"):
     if dataset == "mnist":
         mean, std = (0.1307,), (0.3081,)
         tfm_train = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean, std)])
@@ -66,6 +64,9 @@ def get_dataloaders(dataset, batch_size, data_root="./data"):
         in_ch = 3
     else:
         raise ValueError("dataset must be 'mnist' or 'cifar10'")
+
+    if test_subset > 0:
+        test_ds = Subset(test_ds, range(min(test_subset, len(test_ds))))
 
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=2, pin_memory=True)
     test_loader  = DataLoader(test_ds, batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True)
@@ -122,7 +123,7 @@ def main():
 
     torch.manual_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    train_loader, test_loader, in_ch = get_dataloaders(args.dataset, args.batch_size)
+    train_loader, test_loader, in_ch = get_dataloaders(args.dataset, args.batch_size, args.test_subset)
 
     model = SmallCNN(in_channels=in_ch, num_classes=10).to(device)
     criterion = nn.CrossEntropyLoss()

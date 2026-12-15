@@ -7,8 +7,8 @@ from pathlib import Path
 
 # Paths and parameters
 OUTPUT_DIR = 'output'
-IMG1_PATH = "image/taekwonv4.jpg"
-IMG2_PATH = "image/figures5.jpg"
+# Input images: two command-line arguments, or the bundled sample pair by default
+IMG1_PATH, IMG2_PATH = sys.argv[1:3] if len(sys.argv) > 2 else ('image/box.png', 'image/box_in_scene.png')
 TOPN = 50              # number of matches to visualize
 RATIO = 0.75           # Lowe's ratio threshold
 CSV_OUT = os.path.join(OUTPUT_DIR, "PartC3_summary.csv")

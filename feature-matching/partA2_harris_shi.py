@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import sys
 
 # Output directory setup
 OUTPUT_DIR = 'output'
@@ -8,8 +9,8 @@ if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
     print(f"Created output directory: {OUTPUT_DIR}")
 
-# File Paths Setup: Using 'house.jpg' for Part A-2
-IMAGE_PATH = 'image/house.jpg' 
+# Input image: first command-line argument, or 'box.png' by default
+IMAGE_PATH = sys.argv[1] if len(sys.argv) > 1 else 'image/box.png'
 
 # Output File Names (saved to the 'output' directory)
 output_harris_path = os.path.join(OUTPUT_DIR, 'PartA2_Harris_Corners_Result.png')
@@ -42,7 +43,7 @@ ys, xs = np.where(dst > threshold)
 
 # Visualization (Red circles)
 for (x, y) in zip(xs, ys):
-    cv2.circle(img_harris, (x, y), 3, (0, 0, 255), 1)
+    cv2.circle(img_harris, (int(x), int(y)), 3, (0, 0, 255), 1)
 
 gray2 = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
@@ -55,8 +56,8 @@ corners = cv2.goodFeaturesToTrack(
 
 # Visualization (Green circles)
 if corners is not None:
-    for c in np.int0(corners):
-        x, y = c.ravel()
+    for c in corners:
+        x, y = map(int, c.ravel())
         cv2.circle(img_shi, (x, y), 3, (0, 255, 0), 1)
 
 # Save Harris Result

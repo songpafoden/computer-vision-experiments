@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import sys
 
 def to_gray(img):
 
@@ -110,7 +111,7 @@ if __name__ == '__main__':
         print(f"Created output directory: {OUTPUT_DIR}")
     
     #  File Paths Setup: Using 'box.png' for Part A-1
-    IMAGE_PATH = 'image/house.jpg' 
+    IMAGE_PATH = sys.argv[1] if len(sys.argv) > 1 else 'image/box.png'
     
     # Output file names (saved to the 'output' directory)
     output_corner_image_path = os.path.join(OUTPUT_DIR, 'PartA1_SSD_Corners_Result.png')

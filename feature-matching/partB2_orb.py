@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import sys
 
 # Output directory setup
 OUTPUT_DIR = 'output'
@@ -8,7 +9,7 @@ if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
     print(f"Created output directory: {OUTPUT_DIR}")
 
-IMAGE_PATH = 'image/figures.jpg' 
+IMAGE_PATH = sys.argv[1] if len(sys.argv) > 1 else 'image/box.png'
 OUTPUT_ORB_PATH = os.path.join(OUTPUT_DIR, 'PartB2_ORB_Keypoints_Result.png')
 
 # Load Image

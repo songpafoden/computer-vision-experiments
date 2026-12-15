@@ -5,7 +5,7 @@ import sys
 
 # Output directory and file paths
 OUTPUT_DIR = 'output'
-IMAGE_PATH = 'image/taekwonv1.jpg'
+IMAGE_PATH = sys.argv[1] if len(sys.argv) > 1 else 'image/box.png'
 OUTPUT_SIFT_PATH = os.path.join(OUTPUT_DIR, 'PartB1_SIFT_Keypoints_Result.png')
 WINDOW_TITLE = 'SIFT Keypoints Result (Part B-1)'
 

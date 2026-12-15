@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import os
+import sys
 
 # Output directory setup
 OUTPUT_DIR = 'output'
@@ -8,9 +9,8 @@ if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
     print(f"Created output directory: {OUTPUT_DIR}")
 
-# File Paths Setup: Using 'box.png' (object) and 'box_in_scene.png' (scene) for Part D
-IMG_OBJECT_PATH = "image/taekwonv4.jpg"          # Object to find
-IMG_SCENE_PATH = "image/figures5.jpg" # Scene containing the object
+# Input images (object, scene): two command-line arguments, or the bundled sample pair by default
+IMG_OBJECT_PATH, IMG_SCENE_PATH = sys.argv[1:3] if len(sys.argv) > 2 else ('image/box.png', 'image/box_in_scene.png')
 OUTPUT_FILE_PATH = os.path.join(OUTPUT_DIR, "PartD_recognition_result.png")
 
 # Load images
@@ -52,6 +52,8 @@ if len(good) > 10:
 
     # RANSAC to reject outliers
     H, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)
+    if H is None:
+        sys.exit("Homography failed: could not estimate a transform.")
     matchesMask = mask.ravel().tolist()
 
     # Draw object boundary in the scene
@@ -66,13 +68,11 @@ if len(good) > 10:
         matchesMask=matchesMask, flags=2
     )
 
-    # Output Saving and Display (Modified paths/names)
-    cv2.imshow("Recognition result", result)
-    
     # Save result to the output directory
     cv2.imwrite(OUTPUT_FILE_PATH, result)
     print(f" Recognition result saved to: {OUTPUT_FILE_PATH}")
 
+    cv2.imshow("Recognition result", result)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
 else:

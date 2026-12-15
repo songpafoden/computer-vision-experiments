@@ -41,7 +41,7 @@ def run_logistic_regression(data):
     X_test_flat = X_test.reshape(X_test.shape[0], -1) 
 
     # Train LR on raw pixels
-    logreg_raw = LogisticRegression(C=0.1, solver='lbfgs', multi_class='multinomial', max_iter=1000, n_jobs=-1, random_state=42)
+    logreg_raw = LogisticRegression(C=0.1, solver='lbfgs', max_iter=1000, n_jobs=-1, random_state=42)
     logreg_raw.fit(X_train_flat, y_train_flat)
 
     # Evaluate raw pixel model
@@ -71,7 +71,7 @@ def run_logistic_regression(data):
         # Define pipeline: Scaling + Logistic Regression
         pipeline = Pipeline([
             ('scaler', StandardScaler()),
-            ('logreg', LogisticRegression(C=1.0, solver='lbfgs', multi_class='multinomial', max_iter=1000, n_jobs=-1, random_state=42))
+            ('logreg', LogisticRegression(C=1.0, solver='lbfgs', max_iter=1000, n_jobs=-1, random_state=42))
         ])
         
         # Train and evaluate feature model
